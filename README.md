@@ -1,10 +1,25 @@
+<div align="center">
+
 # pelican-easy-install
 
-A one-command installer for [Pelican Panel](https://pelican.dev) and its Wings daemon,
-in the spirit of [pterodactyl-installer](https://github.com/pterodactyl-installer/pterodactyl-installer)
-but built specifically for Pelican.
+**A one-command installer for [Pelican Panel](https://pelican.dev) and its Wings daemon.**
 
-This is an **unofficial, community script** — not affiliated with the Pelican Project.
+Built in the spirit of [pterodactyl-installer](https://github.com/pterodactyl-installer/pterodactyl-installer), rewritten from scratch for Pelican.
+
+[![License: MIT](https://img.shields.io/github/license/Nicooo092/pelican-easy-install?color=blue)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Nicooo092/pelican-easy-install?style=social)](https://github.com/Nicooo092/pelican-easy-install/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/Nicooo092/pelican-easy-install)](https://github.com/Nicooo092/pelican-easy-install/commits/main)
+[![Shell](https://img.shields.io/badge/shell-bash-1f425f.svg)](install.sh)
+
+*Unofficial, community script — not affiliated with the Pelican Project.*
+
+</div>
+
+---
+
+If this saved you the trouble of setting up Pelican by hand, consider **starring the repo** — it's the easiest way to help other people find it.
+
+---
 
 ## Quick start
 
@@ -16,22 +31,31 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Nicooo092/pelican-easy-insta
 
 You'll get a menu to install the Panel, Wings, or both on the same machine.
 
+## Table of contents
+
+- [Supported operating systems](#supported-operating-systems)
+- [What this script automates](#what-this-script-automates)
+- [What this script does not automate (and why)](#what-this-script-does-not-automate-and-why)
+- [Local testing (for contributors)](#local-testing-for-contributors)
+- [Credits](#credits)
+- [License](#license)
+
 ## Supported operating systems
 
-- Ubuntu 22.04
-- Ubuntu 24.04
-- Debian 11
-- Debian 12
+| OS | Versions |
+|---|---|
+| Ubuntu | 22.04, 24.04 |
+| Debian | 11, 12 |
 
 Anything else is rejected up front with a clear error rather than limping along untested.
 
 ## What this script automates
 
-**Panel:** nginx, MariaDB, Redis, PHP 8.3, Composer, downloading and configuring the
+**Panel** — nginx, MariaDB, Redis, PHP 8.3, Composer, downloading and configuring the
 panel, database + admin account creation, the queue worker, the scheduler cron job,
 and (optionally) a Let's Encrypt certificate via certbot.
 
-**Wings:** Docker, downloading the Wings binary, the systemd service, and (optionally)
+**Wings** — Docker, downloading the Wings binary, the systemd service, and (optionally)
 a Let's Encrypt certificate for a dedicated Wings domain — separate from the panel's,
 terminated by Wings itself rather than proxied through nginx.
 
@@ -39,7 +63,7 @@ Wings is configured automatically using `wings configure --panel-url ... --token
 --node ...`, which pulls its config directly from the Panel's API. You only need to
 supply the panel URL, an Application API token, and a node ID.
 
-## What this script does **not** automate (and why)
+## What this script does not automate (and why)
 
 - **If you choose "Both"** (Panel + Wings on the same machine), the Node is created
   for you automatically via `php artisan p:node:make` right after the Panel install —
@@ -80,3 +104,12 @@ PELICAN_INSTALLER_LOCAL=1 bash install.sh
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+Questions or issues? [Open one here](https://github.com/Nicooo092/pelican-easy-install/issues).
+And if it worked for you, that star really does help.
+
+</div>
