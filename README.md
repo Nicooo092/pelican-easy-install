@@ -41,21 +41,21 @@ supply the panel URL, an Application API token, and a node ID.
 
 ## What this script does **not** automate (and why)
 
-Current Pelican Panel has no command-line or API way to create a **Location** — this
-has to be done once through the Panel's web UI (`Admin -> Locations -> Create New`).
-Every other Pelican installer script has this same limitation; it's not something
-missing from this project, it's a current gap in the Panel itself.
-
-Because of that:
-- **Location creation is always manual**, via the Panel UI.
-- **Node creation is manual by default** (`Admin -> Nodes -> Create New`), via the
-  Panel UI. If you choose "Both" (Panel + Wings on the same machine), the installer
-  will optionally offer to create the Node for you via `php artisan p:node:make` —
-  you'll still need to have created the Location first.
-- Creating a Node on a *separate, remote* machine via the Application API instead of
-  the UI is not implemented — the request body for `POST /api/application/nodes` isn't
-  documented anywhere that doesn't require an already-authenticated Panel session, so
-  it isn't something this script guesses at.
+- **If you choose "Both"** (Panel + Wings on the same machine), the Node is created
+  for you automatically via `php artisan p:node:make` right after the Panel install —
+  no manual step needed for that part.
+- **If Wings runs on a separate machine** from the Panel, the Node has to be created
+  once through the Panel's web UI instead (`Admin -> Nodes -> Create New`), since this
+  script has no shell access to the Panel box to run `p:node:make` from there, and
+  creating a Node remotely via the Application API isn't implemented — the request
+  body for `POST /api/application/nodes` isn't documented anywhere that doesn't
+  require an already-authenticated Panel session, so it isn't something this script
+  guesses at.
+- **An Application API key is always manual**, via the Panel's web UI
+  (`Admin -> your account -> API Credentials`) — current Pelican Panel has no
+  command-line or API way to create one. Every other Pelican installer script has
+  this same limitation; it's not something missing from this project, it's a current
+  gap in the Panel itself.
 
 Also out of scope for now: Apache, PostgreSQL, SQLite, and any OS outside the list
 above. An uninstaller/updater isn't provided either.

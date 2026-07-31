@@ -18,7 +18,13 @@ GITHUB_RAW="https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}"
 WORKDIR=""
 
 cleanup() {
-  [ -n "$WORKDIR" ] && rm -rf "$WORKDIR"
+  # A trap's own exit status otherwise overrides the script's real one --
+  # e.g. `[ -n "$WORKDIR" ] && rm ...` returns 1 when WORKDIR is empty (the
+  # PELICAN_INSTALLER_LOCAL=1 case), clobbering an intentional `exit 0`
+  # from deeper in the call stack. Plain if/fi always returns 0 here instead.
+  if [ -n "$WORKDIR" ]; then
+    rm -rf "$WORKDIR"
+  fi
 }
 trap cleanup EXIT
 
@@ -76,44 +82,40 @@ run_wings() {
   perform_install
 }
 
-# Only offered right after a same-machine "Both" install. A Location must
-# still exist already (created via the Panel UI) -- there's no CLI/API for
-# creating Locations in current Pelican Panel.
-offer_cli_node_creation() {
+# Only used right after a same-machine "Both" install. Verified by hand:
+# current Pelican Panel has no "Location" concept left at all, so creating
+# the Node via the CLI has no real prerequisite -- no Panel UI step needed
+# for this part, unlike a standalone Wings install on a separate machine.
+create_node_for_this_machine() {
   echo ""
-  if yesno "Create the Wings Node for this machine via the CLI now? (a Location must already exist)" n; then
-    required_input CLI_LOCATION_ID "Location ID (numeric, from Admin -> Locations in the panel)"
-    required_input CLI_NODE_NAME "Name for this node" "Node01"
-    required_input CLI_NODE_FQDN "FQDN or IP Wings will be reachable at" "$FQDN"
-    local node_scheme="http"
-    [ "$LETSENCRYPT" = "y" ] && node_scheme="https"
+  output "Creating the Wings node for this machine via the CLI..."
+  local node_scheme="http"
+  [ "$LETSENCRYPT" = "y" ] && node_scheme="https"
 
-    output "Creating the node via the CLI..."
-    local new_id
-    new_id=$(create_node_via_cli "$CLI_LOCATION_ID" "$CLI_NODE_NAME" "$CLI_NODE_FQDN" "$node_scheme")
-    if [[ "$new_id" =~ ^[0-9]+$ ]]; then
-      success "Node created with ID ${new_id}."
-      # Consumed by gather_wings_input() in installers/wings.sh, sourced
-      # later on in run_wings() -- shellcheck can't see across that.
-      # shellcheck disable=SC2034
-      PRESET_NODE_ID="$new_id"
-      # shellcheck disable=SC2034
-      if [ "$LETSENCRYPT" = "y" ]; then
-        PRESET_PANEL_URL="https://${FQDN}"
-      else
-        PRESET_PANEL_URL="http://${FQDN}"
-      fi
+  local new_id
+  new_id=$(create_node_via_cli "Node01" "$FQDN" "$node_scheme")
+  if [[ "$new_id" =~ ^[0-9]+$ ]]; then
+    success "Node created with ID ${new_id}."
+    # Consumed by gather_wings_input() in installers/wings.sh, sourced
+    # later on in run_wings() -- shellcheck can't see across that.
+    # shellcheck disable=SC2034
+    PRESET_NODE_ID="$new_id"
+    # shellcheck disable=SC2034
+    if [ "$LETSENCRYPT" = "y" ]; then
+      PRESET_PANEL_URL="https://${FQDN}"
     else
-      warning "Could not confirm the new node's ID automatically."
-      warning "Create it via Admin -> Nodes in the panel instead when Wings asks for it."
+      PRESET_PANEL_URL="http://${FQDN}"
     fi
+  else
+    warning "Could not confirm the new node's ID automatically."
+    warning "Create it via Admin -> Nodes in the panel instead when Wings asks for it."
   fi
 }
 
 main() {
+  load_scripts
   check_root
   require_os_supported
-  load_scripts
   banner
 
   local choice
@@ -127,7 +129,7 @@ main() {
       ;;
     3)
       run_panel
-      offer_cli_node_creation
+      create_node_for_this_machine
       echo ""
       print_brake 60
       output "Now installing Wings on this same machine."

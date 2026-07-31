@@ -222,7 +222,11 @@ yesno() {
 # gen_password [length=24]
 gen_password() {
   local len=${1:-24}
-  tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$len"
+  # `head -c` closing the pipe as soon as it has enough bytes sends SIGPIPE
+  # to `tr` (it's still trying to write more from the unbounded /dev/urandom
+  # stream) -- that's expected and harmless here, but with `pipefail` active
+  # it would otherwise be reported as a failure and abort the script.
+  tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$len" || true
 }
 
 # ------------------------------------------------------------------

@@ -3,9 +3,10 @@
 # Pelican Wings installer.
 # Expects lib/lib.sh to already be sourced (install.sh does this).
 #
-# NOTE: Pelican Panel currently has no CLI or API to create a "Location".
-# A Location (and a Node, and an Application API key) must already exist,
-# created once through the Panel's web UI, before this script can run.
+# NOTE: this needs a Node already created in the Panel (via its web UI, or
+# via `p:node:make` if you have shell access to the Panel box -- see
+# create_node_via_cli() in installers/panel.sh) and an Application API key
+# (web UI only -- current Pelican Panel has no CLI/API for creating one).
 
 # ------------------------------------------------------------------
 # Prompts
@@ -19,13 +20,12 @@ gather_wings_input() {
   if [ -n "${PRESET_NODE_ID:-}" ]; then
     output "Using the node (ID ${PRESET_NODE_ID}) created earlier in this session."
   else
-    warning "Wings needs an existing Location, Node and Application API key created in the Panel's web UI."
-    warning "Current Pelican Panel has no command-line or API way to create these."
-    if ! yesno "Have you already created all three in the Panel?" y; then
+    warning "Wings needs an existing Node and an Application API key from the Panel."
+    warning "Current Pelican Panel has no command-line or API way to create an API key."
+    if ! yesno "Have you already got both a Node ID and an Application API key?" y; then
       output "Go create them first, then re-run this installer:"
-      output "  1. Admin -> Locations -> Create New"
-      output "  2. Admin -> Nodes -> Create New (note the Node ID shown in its URL)"
-      output "  3. Admin -> your account -> API Credentials -> Create Application API Key"
+      output "  1. Admin -> Nodes -> Create New (note the Node ID shown in its URL)"
+      output "  2. Admin -> your account -> API Credentials -> Create Application API Key"
       exit 0
     fi
   fi
@@ -133,7 +133,7 @@ NGINXEOF
   sed -i "s|__FQDN__|${fqdn}|" /etc/nginx/sites-available/wings-acme.conf
   ln -sf /etc/nginx/sites-available/wings-acme.conf /etc/nginx/sites-enabled/wings-acme.conf
   nginx -t
-  systemctl reload nginx
+  systemctl reload-or-restart nginx
 }
 
 issue_wings_cert() {
@@ -194,7 +194,10 @@ validate_config() {
 start_wings() {
   output "Starting Wings..."
   service_enable_now wings
-  systemctl status wings --no-pager -l | head -n 15
+  # `|| true`: head cutting the pipe at 15 lines can SIGPIPE systemctl,
+  # which would otherwise be fatal under pipefail for what's just a status
+  # display.
+  systemctl status wings --no-pager -l | head -n 15 || true
 }
 
 print_next_steps() {
